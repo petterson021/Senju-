@@ -1,0 +1,6 @@
+{
+  "name": "Senju Converter",
+  "description": "Conversor universal de música brasileiro para YouTube, Spotify e SoundCloud.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["Music Conversion", "Platform Detection", "High Quality Audio"]
+}

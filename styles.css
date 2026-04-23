@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-white: #ffffff;
+  --color-brand-black: #000000;
+  --color-card-bg: #0a0a0a;
+  --color-card-border: #222222;
+  --color-card-hover: #444444;
+  --color-zinc-950: #09090b;
+  --color-zinc-900: #18181b;
+  --color-zinc-800: #27272a;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-black text-brand-white font-sans antialiased;
+  }
+  
+  input::placeholder {
+    @apply text-zinc-500;
+  }
+  
+  button:disabled {
+    @apply cursor-not-allowed grayscale bg-zinc-800 text-zinc-500 border-zinc-700;
+  }
+}
+
+.bento-card {
+  @apply bg-card-bg border border-card-border rounded-[24px] p-6 transition-all duration-300 hover:border-card-hover;
+}
+
+.mono {
+  @apply font-mono;
+}
+
+.input-glow:focus {
+  @apply outline-none border-brand-white shadow-[0_0_15px_rgba(255,255,255,0.1)];
+}
+
+/* Custom scrollbar for Bento look */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-brand-black;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors;
+}
+
+.glass {
+  @apply backdrop-blur-md bg-white/5 border border-white/10;
+}
+
+.mono-outline {
+  @apply border border-brand-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+}
+
+.mono-outline:hover {
+  @apply shadow-none translate-x-[2px] translate-y-[2px] transition-all;
+}
+
+@keyframes progress-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background-size: 200% 100%;
+  animation: progress-shimmer 2s infinite;
+}

@@ -1,0 +1,289 @@
+<main class="min-h-screen bg-brand-black p-4 md:p-8 flex items-center justify-center overflow-hidden">
+  <!-- Ripple Effects -->
+  @for (ripple of ripples(); track ripple.id) {
+    <div class="ripple-effect" [style.left.px]="ripple.x" [style.top.px]="ripple.y"></div>
+  }
+
+  <!-- Device Status Badge -->
+  <div class="device-badge" [class.opacity-100]="true">
+    {{ isMobile() ? 'Mobile' : 'Desktop' }} Optimization Active
+  </div>
+
+  <div class="max-w-[1200px] w-full grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-min relative z-10">
+    
+    <!-- Branding Card -->
+    <header class="md:col-span-8 bento-card flex items-center justify-between !py-4" [class.!flex-col]="isMobile()" [class.!gap-4]="isMobile()">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-brand-white rounded-full flex items-center justify-center">
+          <div class="w-5 h-5 bg-black rotate-45"></div>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tighter uppercase">
+          Senju<span class="font-light opacity-50">Converter</span>
+        </h1>
+      </div>
+      <nav class="flex gap-6 text-sm font-medium opacity-40 uppercase tracking-widest" [class.text-xs]="isMobile()">
+        <a href="#" class="hover:opacity-100 transition-opacity">API</a>
+        <a href="#" class="hover:opacity-100 transition-opacity">Privacidade</a>
+        <a href="#" class="hover:opacity-100 transition-opacity">Suporte</a>
+      </nav>
+    </header>
+
+    <!-- Discord CTA Card -->
+    <div class="md:col-span-4 bento-card border-none flex items-center justify-center !p-0 overflow-hidden relative group">
+      <div class="absolute inset-0 bg-[#5865F2] opacity-80 group-hover:opacity-100 transition-opacity"></div>
+      <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+      <button (click)="joinDiscord()" id="discord-btn"
+        class="relative z-10 w-full h-full text-white px-6 py-4 rounded-[24px] font-black text-xs md:text-sm flex items-center justify-center gap-3 transition-all active:scale-[0.98] cursor-pointer uppercase tracking-tighter">
+        <img src="https://cdn.simpleicons.org/discord/white" class="w-5 h-5 md:w-6 md:h-6" alt="Discord">
+        <span>Nosso servidor de áudios</span>
+      </button>
+    </div>
+
+    <!-- Main Converter Card -->
+    <article class="md:col-span-8 md:row-span-4 bento-card flex flex-col justify-center gap-8 min-h-[350px]">
+      @if (status() === 'idle') {
+        <div class="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500" [class.text-center]="isMobile()">
+          <h2 class="text-4xl md:text-5xl font-black tracking-tight uppercase leading-none">
+            {{ isMobile() ? 'Seu áudio,' : 'Pronto para' }}<br>
+            <span class="text-zinc-600">{{ isMobile() ? 'sua escolha.' : 'converter?' }}</span>
+          </h2>
+          <p class="text-zinc-500 max-w-sm" [class.mx-auto]="isMobile()">Cole o link abaixo. Suporte total a {{ platforms.length }} plataformas.</p>
+        </div>
+
+        <div class="relative flex flex-col gap-2">
+          <div class="relative flex items-center">
+            <input [formControl]="urlControl" id="music-url"
+              type="text" 
+              placeholder="Cole o link de música ou playlist..."
+              class="w-full bg-black border h-16 md:h-20 px-6 rounded-2xl text-lg md:text-xl input-glow transition-all pr-12 md:pr-40 text-brand-white"
+              [class.border-zinc-800]="!validationError"
+              [class.border-red-500]="validationError">
+            
+            @if (isPlaylist()) {
+              <div class="absolute right-14 md:right-44 animate-in fade-in zoom-in-50 duration-300">
+                <div class="bg-brand-white/10 text-brand-white text-[10px] font-black px-2 py-1 rounded-md border border-white/10 flex items-center gap-1">
+                  <mat-icon class="!text-[12px] !w-3 !h-3">playlist_play</mat-icon>
+                  PLAYLIST
+                </div>
+              </div>
+            }
+
+            <button (click)="convert()" [disabled]="urlControl.invalid" id="convert-btn"
+              class="absolute right-2 bg-brand-white text-brand-black h-12 md:h-16 px-4 md:px-8 rounded-xl font-bold hover:bg-zinc-200 disabled:opacity-20 transition-all cursor-pointer">
+              {{ isMobile() ? 'OK' : (isPlaylist() ? 'CONVERTER TUDO' : 'CONVERTER') }}
+            </button>
+          </div>
+          
+          @if (validationError) {
+            <span class="text-[10px] md:text-sm font-bold text-red-500/80 animate-in fade-in slide-in-from-top-2 duration-300">
+              * {{ validationError }}
+            </span>
+          }
+        </div>
+
+        <div class="flex items-center gap-4 text-[10px] sm:text-xs overflow-x-auto pb-2">
+          <span class="opacity-40 font-bold uppercase tracking-widest whitespace-nowrap">Detecção Ativa:</span>
+          <div class="flex items-center gap-2 bg-white/5 px-3 py-1 rounded-full border border-white/10 shrink-0">
+            @if (detectedPlatform() && detectedPlatform() !== 'unknown') {
+              <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+              <span class="mono uppercase">{{ detectedPlatform() }}</span>
+            } @else if (detectedPlatform() === 'unknown') {
+              <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+              <span class="mono uppercase opacity-50 text-[10px]">Não reconhecido</span>
+            } @else {
+              <div class="w-2 h-2 rounded-full bg-zinc-600"></div>
+              <span class="mono uppercase opacity-30 text-[10px]">Aguardando Link...</span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (status() === 'detecting' || status() === 'converting') {
+        <div class="py-10 text-center space-y-8 animate-in fade-in duration-500">
+          <div class="relative w-40 h-40 mx-auto">
+             <div class="absolute inset-0 border-4 border-zinc-900 rounded-full"></div>
+             <div class="absolute inset-0 border-4 border-brand-white rounded-full border-t-transparent animate-spin"></div>
+             <div class="absolute inset-0 flex items-center justify-center flex-col">
+               <span class="text-3xl font-bold mono tracking-tighter">{{ progress() | number:'1.0-0' }}%</span>
+             </div>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-2xl font-bold uppercase tracking-tight">
+              @if (status() === 'detecting') {
+                {{ isPlaylist() ? 'Analisando Playlist...' : 'Analisando Link...' }}
+              } @else {
+                {{ isPlaylist() ? 'Convertendo Coleção...' : 'Processando...' }}
+              }
+            </h3>
+            <p class="text-zinc-600 text-sm">Otimizando para dispositivo {{ isMobile() ? 'Mobile' : 'Desktop' }}</p>
+          </div>
+        </div>
+      }
+
+      @if (status() === 'completed') {
+        <div class="py-6 space-y-8 animate-in zoom-in-95 duration-500" [class.text-center]="isMobile()">
+          <div class="flex items-center gap-6" [class.flex-col]="isMobile()">
+            <div class="w-20 h-20 bg-brand-white rounded-2xl flex items-center justify-center scale-in duration-700">
+              <mat-icon class="text-brand-black !text-4xl font-black">check</mat-icon>
+            </div>
+            <div>
+              <h3 class="text-3xl md:text-4xl font-extrabold uppercase">Sucesso!</h3>
+              <p class="text-zinc-500 font-mono text-sm">{{ quality() }} · {{ format() | uppercase }} · Otimizado</p>
+            </div>
+          </div>
+          
+          <div class="flex flex-col sm:flex-row gap-4 relative">
+            <div class="flex-1 relative group">
+              <div class="flex h-full">
+                <button (click)="download()" id="download-btn"
+                  class="flex-1 bg-brand-white text-brand-black py-5 text-lg font-black uppercase tracking-widest hover:bg-zinc-200 active:scale-[0.95] transition-all cursor-pointer rounded-l-2xl rounded-r-none border-r border-black/10">
+                  {{ isMobile() ? 'Baixar' : 'Baixar Agora' }}
+                </button>
+                <button (click)="toggleDownload()"
+                  class="bg-brand-white text-brand-black px-4 py-5 hover:bg-zinc-200 active:scale-[0.95] transition-all cursor-pointer rounded-r-2xl">
+                  <mat-icon [class.rotate-180]="showDownloadOptions()" class="transition-transform duration-300">expand_more</mat-icon>
+                </button>
+              </div>
+
+              @if (showDownloadOptions()) {
+                <div class="absolute bottom-full left-0 w-full mb-2 bg-[#121212] border border-white/10 rounded-2xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom-2 fade-in duration-300 z-50">
+                  <div class="p-2 grid grid-cols-1 gap-1">
+                    <div class="px-3 py-2 text-[10px] font-black uppercase opacity-30 tracking-widest">Outras Opções</div>
+                    @for (f of ['mp3', 'flac', 'wav']; track f) {
+                      @for (q of ['320kbps', '128kbps']; track q) {
+                        <button (click)="downloadFormat(f, q)"
+                          class="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 rounded-xl transition-all group">
+                          <div class="flex flex-col items-start">
+                            <span class="text-xs font-bold text-white uppercase">{{ f }}</span>
+                            <span class="text-[10px] text-zinc-500">{{ q === '320kbps' ? 'High Quality' : 'Standard' }}</span>
+                          </div>
+                          <span class="text-[10px] font-mono text-zinc-600 group-hover:text-brand-white transition-colors">{{ q }}</span>
+                        </button>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+            
+            <button (click)="reset()" id="reset-btn"
+              class="px-8 py-5 border border-zinc-800 text-brand-white font-bold uppercase hover:bg-zinc-900 transition-all cursor-pointer rounded-2xl text-sm">
+              Novo Link
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (status() === 'error') {
+        <div class="py-10 text-center space-y-6">
+          <mat-icon class="text-zinc-600 !text-6xl opacity-50">error_outline</mat-icon>
+          <div class="space-y-1 text-center">
+            <h3 class="text-xl font-bold uppercase">Falha na extração.</h3>
+            <p class="text-zinc-500 text-sm">{{ errorMessage() }}</p>
+          </div>
+          <button (click)="reset()" class="mx-auto px-8 py-4 border border-zinc-800 text-brand-white font-bold uppercase cursor-pointer hover:bg-zinc-900 transition-all rounded-xl">Tentar Novamente</button>
+        </div>
+      }
+    </article>
+
+    <!-- Quality Control Card -->
+    <aside class="md:col-span-4 md:row-span-2 bento-card flex flex-col gap-6">
+      <h3 class="text-[10px] font-bold opacity-30 uppercase tracking-[0.2em]">Qualidade</h3>
+      <div class="space-y-2 flex-grow overflow-y-auto max-h-[180px] md:max-h-full scrollbar-hidden">
+        @for (q of ['320kbps', '192kbps', '128kbps']; track q) {
+          <label class="flex items-center justify-between p-3 md:p-4 border transition-all rounded-2xl cursor-pointer group"
+            [class]="quality() === q ? 'border-brand-white bg-white/10' : 'border-zinc-800 hover:border-zinc-700 opacity-60'">
+            <div class="flex flex-col">
+              <span class="font-bold text-sm">{{ q === '320kbps' ? 'Ultra HQ' : q === '192kbps' ? 'Padrão' : 'Econômico' }}</span>
+              <span class="text-[10px] opacity-50 font-mono">{{ q }}</span>
+            </div>
+            <input type="radio" name="quality" [checked]="quality() === q" (change)="quality.set(q)" class="accent-brand-white w-4 h-4">
+          </label>
+        }
+      </div>
+    </aside>
+
+    <!-- Formats Card -->
+    <aside class="md:col-span-4 md:row-span-1 bento-card flex flex-col justify-between items-center text-center !py-4">
+      <div class="opacity-30 text-[10px] font-bold uppercase tracking-widest">Formatos</div>
+      <div class="flex gap-4 md:gap-6 font-black text-xs md:text-sm h-12 items-center overflow-x-auto w-full justify-center px-4 scrollbar-hidden">
+        @for (f of ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'wma']; track f) {
+          <button (click)="format.set(f)" [class]="format() === f ? 'text-white' : 'opacity-10'" class="transition-all hover:opacity-100 uppercase scale-90 hover:scale-100 active:scale-95 cursor-pointer shrink-0">
+            {{ f }}
+          </button>
+        }
+      </div>
+    </aside>
+
+    <!-- Supported Platforms Card -->
+    <div class="md:col-span-4 md:row-span-1 bento-card overflow-hidden relative flex flex-col">
+      <h3 class="text-[10px] font-bold opacity-30 uppercase tracking-[0.2em] mb-4 text-center">Plataformas Suportadas</h3>
+      <div class="flex gap-4 items-center overflow-x-auto scrollbar-hidden pb-2 transition-all">
+        @for (p of platforms; track p.id) {
+          <div class="flex flex-col items-center gap-1 shrink-0 group pointer-events-auto cursor-pointer" (click)="urlControl.setValue('https://' + p.id + '.com/example')">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-white/5 transition-all duration-300 group-hover:scale-110 group-hover:border-white/20 bg-white/5 shadow-inner"
+              [style.borderColor]="detectedPlatform() === p.id ? p.color : 'rgba(255,255,255,0.05)'">
+              <img [src]="p.logo" [alt]="p.name" class="w-7 h-7 object-contain transition-transform group-hover:rotate-3" referrerpolicy="no-referrer">
+            </div>
+            <span class="text-[7px] font-black uppercase opacity-20 group-hover:opacity-100 transition-opacity tracking-widest">{{ p.name }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Features / Status Summary Card -->
+    <div class="md:col-span-4 md:row-span-1 bento-card bg-brand-white text-brand-black flex flex-col justify-center items-center border-none text-center">
+      <div class="text-4xl font-black tracking-tighter mb-1">BRAZIL</div>
+      <div class="text-[9px] uppercase font-bold tracking-[0.1em] opacity-60">Servidor em São Paulo</div>
+      <div class="mt-4 w-full h-1 bg-black/10 rounded-full overflow-hidden">
+        <div class="h-full bg-brand-black transition-all duration-500" [style.width.%]="progress() || 100"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Footer Text -->
+    <div class="md:col-span-12 text-center mt-4 mb-2">
+      <p class="text-[10px] mono opacity-20 uppercase tracking-[0.3em]">Senju Engine v3.0 SP-Node</p>
+    </div>
+
+    <!-- Conversion History Card -->
+    <section class="md:col-span-12 bento-card flex flex-col gap-6 !p-6 md:!p-8 mb-8">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[10px] font-bold opacity-30 uppercase tracking-[0.2em]">Histórico Recente</h3>
+        @if (history().length > 0) {
+          <button (click)="clearHistory()" class="text-[10px] font-bold opacity-20 hover:opacity-100 transition-opacity uppercase tracking-widest cursor-pointer">Limpar Tudo</button>
+        }
+      </div>
+
+      <div class="space-y-3">
+        @for (item of history(); track item.id) {
+          <div class="flex items-center justify-between p-4 bg-white/5 border border-white/5 rounded-2xl hover:border-white/10 transition-all group">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 rounded-xl bg-black border border-white/5 flex items-center justify-center shrink-0">
+                <img [src]="getPlatformIcon(item.platform)" class="w-5 h-5 object-contain opacity-50 group-hover:opacity-100 transition-opacity" referrerpolicy="no-referrer">
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="text-xs font-bold truncate opacity-80 group-hover:opacity-100 transition-opacity max-w-[150px] md:max-w-md">{{ item.url }}</span>
+                <span class="text-[10px] opacity-30 font-mono">{{ item.date | date:'short' }}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex flex-col items-end">
+                <span class="text-[10px] font-black uppercase tracking-tighter">{{ item.format }}</span>
+                <span class="text-[10px] opacity-30 font-mono">{{ item.quality }}</span>
+              </div>
+              <button (click)="urlControl.setValue(item.url); convert()" class="w-8 h-8 rounded-lg border border-white/5 flex items-center justify-center hover:bg-white hover:text-black transition-all cursor-pointer opacity-0 group-hover:opacity-100">
+                <mat-icon class="!text-sm">replay</mat-icon>
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <div class="py-12 text-center border-2 border-dashed border-white/5 rounded-[32px] opacity-10">
+            <mat-icon class="!text-4xl mb-2">history</mat-icon>
+            <p class="text-xs font-bold uppercase tracking-widest">Nenhuma conversão recente</p>
+          </div>
+        }
+      </div>
+    </section>
+
+  </div>
+</main>
